@@ -1,0 +1,24 @@
+name: Privileged PR head PoC
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  poc:
+    if: github.event.issue.pull_request != null
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+      - name: Run PR-controlled script with a base secret
+        env:
+          DUMMY_SECRET: ${{ secrets.DUMMY_SECRET }}
+        run: |
+          chmod +x poc.sh
+          ./poc.sh
